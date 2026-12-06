@@ -2,8 +2,6 @@
 name: Deploy to Tencent CloudBase
 
 on:
-  push:
-    branches: [master]
   workflow_dispatch:
 
 permissions:

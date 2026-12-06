@@ -1,6 +1,6 @@
 # ImageFilter 官网
 
-[ImageFilter](https://github.com/XUTENGXIANG/ImageFilter) 桌面应用的落地页与在线演示。线上地址（腾讯云 CloudBase）：[https://exclusive-coyote-d7e6xsw74741181-1302736693.tcloudbaseapp.com/](https://exclusive-coyote-d7e6xsw74741181-1302736693.tcloudbaseapp.com/)（体验版默认域名，测试用）；旧入口：[tensyn.online/imagefilter](https://tensyn.online/imagefilter/)（Cloudflare Worker 回源 GitHub Pages）。
+[ImageFilter](https://github.com/XUTENGXIANG/ImageFilter) 桌面应用的落地页与在线演示。线上地址：[https://tensyn.online/](https://tensyn.online/)（Cloudflare Pages），兼容旧路径 [tensyn.online/imagefilter/](https://tensyn.online/imagefilter/)。腾讯云 CloudBase 保留为手动备用部署。
 
 ## 改版完成（2026-11）
 
@@ -27,8 +27,8 @@ src/
     mock/        Tauri 命令 mock(fake-data/tauri-mock/placeholder)
   index.css      落地页样式
 workers/         Cloudflare Worker 路由(手动部署, 见文件头部注释)
-.github/workflows/deploy-cloudbase.yml   腾讯云 CloudBase 自动部署（主站）
-.github/workflows/deploy.yml             GitHub Pages 自动部署（备用/旧入口）
+.github/workflows/deploy-cloudbase.yml   腾讯云 CloudBase 手动备用部署
+.github/workflows/deploy.yml             GitHub Pages 手动备用部署
 ```
 
 ## 开发
@@ -96,18 +96,22 @@ Remove-Item "$dst\hooks\use-mobile.ts" -ErrorAction SilentlyContinue
 
 ## 部署
 
-- **腾讯云 CloudBase 静态托管（主站）**：push `master` 后 `Deploy to Tencent CloudBase` 工作流自动构建并上传 `dist`。
-  - 环境：`exclusive-coyote-d7e6xsw74741181`（体验版，到期 2027-06-06），地域上海
-  - 默认域名：https://exclusive-coyote-d7e6xsw74741181-1302736693.tcloudbaseapp.com/
-  - CI 凭证：GitHub 仓库 Secrets 中的 `CLOUDBASE_API_KEY`（CloudBase 环境 API Key，仅授予该环境权限，勿写入仓库）
-  - 重新签发：`tcb env apikey create github-actions-deploy -e <envId> --json`，把返回的 `ApiKey` 写入 GitHub Secrets
-  - 手动部署：`npm run build` 后 `tcb hosting deploy ./dist --env-id exclusive-coyote-d7e6xsw74741181`
-- **GitHub Pages（备用/旧入口）**：`Deploy to GitHub Pages` 工作流保留，`tensyn.online` 仍由 Cloudflare Worker 回源到 GitHub Pages；备案域名接入 CloudBase 后可下线。
-- Cloudflare Worker（tensyn.online 前缀转发）：手动粘贴 `workers/` 下对应脚本，步骤见文件头部注释
+主站：**Cloudflare Pages**（Git 集成，push `master` 自动构建部署）。
 
-> ⚠️ `vite.config.ts` 里 `base: "/"`（为根路径部署）。因此 **github.io 那个地址其实取不到资源**：页面 HTML 里是 `/assets/...` 绝对路径，在 `xutengxiang.github.io/ImageFilter-Website/` 下会解析成 `xutengxiang.github.io/assets/...` → 404。CloudBase 默认域名和 tensyn.online 都是根路径，不受影响。要让 github.io 也能用，把 `base` 改成 `"./"`（相对路径）即可。
+- 项目：`imagefilter-website`
+- 构建：`npm run build`，输出目录 `dist`，环境变量 `NODE_VERSION=22`
+- 域名：https://tensyn.online/ ；旧路径 https://tensyn.online/imagefilter/ 由 `public/_redirects` 重写到根路径
+- 本地预览：`npm run build && npm run preview`
 
-> ⚠️ CloudBase 体验版限制：默认域名仅供测试（有限速和访问提示中间页），官方要求生产环境绑定已备案的自定义域名；体验版也不能作为 ICP 备案资源。正式对外前需升级个人版（有效期 > 6 个月）或购买轻量/CVM 完成备案，再绑定 `tensyn.online`。详见 [CloudBase 备案文档](https://docs.cloudbase.net/icp/domain)。
+备用部署（均为手动触发，`workflow_dispatch`）：
+
+- **腾讯云 CloudBase**：`Deploy to Tencent CloudBase` 工作流。环境 `exclusive-coyote-d7e6xsw74741181`（体验版，2027-06-06 到期），默认域名 https://exclusive-coyote-d7e6xsw74741181-1302736693.tcloudbaseapp.com/ 。CI 凭证为 GitHub Secrets 的 `CLOUDBASE_API_KEY`（CloudBase 环境 API Key，勿写入仓库）；手动部署：`npm run build` 后 `tcb hosting deploy ./dist --env-id exclusive-coyote-d7e6xsw74741181`
+- **GitHub Pages**：`Deploy to GitHub Pages` 工作流，保留作静态备份。注意 `base: "/"` 使 github.io 子路径取不到资源，只有根域名可用。
+- Cloudflare Worker（`workers/` 前缀转发）：已被 Cloudflare Pages 取代；确认 Pages 正常后可删除 Worker 和对应路由。
+
+> ⚠️ Cloudflare Pages 没有中国大陆节点，大陆访问走境外节点（约 150–200ms，部分省份可能波动）。如需大陆节点，必须 ICP 备案 + 境内源站（CloudBase 个人版/轻量）+ EdgeOne 大陆加速。
+
+> ⚠️ CloudBase 体验版默认域名仅测试用（有限速和访问提示中间页），且不能作为 ICP 备案资源；详见 [CloudBase 备案文档](https://docs.cloudbase.net/icp/domain)。
 
 ## 下载信息维护
 

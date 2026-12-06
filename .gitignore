@@ -27,3 +27,6 @@ dist-ssr
 .scratch/
 .design-audit/
 
+# 本机 Agent 工作区（会话记忆 / 临时产物），不入库
+.workbuddy/
+

@@ -146,6 +146,8 @@ Android 卡优先取 release 的 `.apk` 附件；请求失败时回退到腾讯�
 
 ## 许可
 
-MIT 许可证，见 [LICENSE](LICENSE)（与主仓库同一份文本、同一版权所有者）。页脚的「MIT 许可」指向主仓库的 `LICENSE`。
+AGPL-3.0-or-later（GNU Affero 通用公共许可证第 3 版或更新版本），见 [LICENSE](LICENSE)（与主仓库同一份文本、同一版权所有者）。页脚的「AGPL-3.0 许可」指向主仓库的 `LICENSE`。
+
+主仓库自 v1.3.0 之后的版本起仅按 AGPL-3.0-or-later 授权，不再提供 MIT 选项；本仓库与之保持一致。
 
 

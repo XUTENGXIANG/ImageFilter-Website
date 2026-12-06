@@ -1,5 +1,5 @@
 // Copyright (c) 2026 XUTENGXIANG
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import logo from "../assets/logo.png";
 import type { Lang } from "./i18n";
 import { translations } from "./i18n";
@@ -76,7 +76,7 @@ export default function Footer({ lang }: FooterProps) {
               { href: `${REPOSITORY_URL}/releases`, label: "GitHub Releases", external: true },
               {
                 href: `${REPOSITORY_URL}/blob/master/LICENSE`,
-                label: t.footer.mit,
+                label: t.footer.license,
                 external: true,
               },
             ]}
@@ -97,7 +97,7 @@ export default function Footer({ lang }: FooterProps) {
             {t.footer.copyright}
           </p>
           <p className="font-landing-mono text-[10.5px] tracking-[0.04em] text-ink-faint">
-            MIT · ImageFilter
+            AGPL-3.0 · ImageFilter
           </p>
         </div>
       </div>

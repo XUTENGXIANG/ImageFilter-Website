@@ -1,5 +1,5 @@
 // Copyright (c) 2026 XUTENGXIANG
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: AGPL-3.0-or-later
 export type Lang = "zh" | "en";
 
 export interface LandingMessages {
@@ -139,7 +139,7 @@ export interface LandingMessages {
     github: string;
     douyin: string;
     email: string;
-    mit: string;
+    license: string;
     backToDemo: string;
     copyright: string;
     product: string;
@@ -354,7 +354,7 @@ export const zh: LandingMessages = {
       },
       {
         q: "可以商用或二次开发吗？",
-        a: "可以。项目采用 MIT 许可证，源码公开；保留版权与许可声明即可使用、修改和分发。",
+        a: "可以商用。但项目自 v1.3.0 之后采用 AGPL-3.0 许可证：使用、修改、分发均允许，分发时必须提供完整源代码，且衍生作品须同样以 AGPL-3.0 授权，不能再闭源分发或嵌入闭源产品。",
       },
       {
         q: "macOS 能用吗？",
@@ -371,9 +371,9 @@ export const zh: LandingMessages = {
     github: "GitHub 仓库",
     douyin: "抖音",
     email: "mail@tensyn.online",
-    mit: "MIT 许可",
+    license: "AGPL-3.0 许可",
     backToDemo: "回到演示",
-    copyright: "© 2026 XUTENGXIANG · MIT License",
+    copyright: "© 2026 XUTENGXIANG · AGPL-3.0",
     product: "产品",
     resources: "资源",
     contact: "联系",
@@ -590,7 +590,7 @@ export const en: LandingMessages = {
       },
       {
         q: "Can I use it commercially or fork it?",
-        a: "Yes. ImageFilter is MIT-licensed and the source is public; keep the copyright and license notice when you use, modify, or redistribute it.",
+        a: "Commercial use is allowed, but ImageFilter is AGPL-3.0 licensed as of v1.3.0: use, modification and redistribution are all permitted, yet any distribution must ship the complete source and license derivative works under AGPL-3.0 — closed-source distribution is no longer permitted.",
       },
       {
         q: "Does it run on macOS?",
@@ -607,9 +607,9 @@ export const en: LandingMessages = {
     github: "GitHub Repository",
     douyin: "Douyin",
     email: "mail@tensyn.online",
-    mit: "MIT License",
+    license: "AGPL-3.0 License",
     backToDemo: "Back to Demo",
-    copyright: "© 2026 XUTENGXIANG · MIT License",
+    copyright: "© 2026 XUTENGXIANG · AGPL-3.0",
     product: "Product",
     resources: "Resources",
     contact: "Contact",

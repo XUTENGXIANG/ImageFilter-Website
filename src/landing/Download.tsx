@@ -11,16 +11,23 @@ import Reveal from "./components/Reveal";
 import SectionHead from "./components/SectionHead";
 import SplitFlapText from "./components/SplitFlapText";
 import { buttonStyles } from "./components/buttonStyles";
-import { ASSET_MATCHERS, LATEST_RELEASE_API, RELEASES_PAGE } from "./downloadData";
+import {
+  ASSET_MATCHERS,
+  COS_DOWNLOAD_BASE,
+  LATEST_MANIFEST_URL,
+  LATEST_RELEASE_API,
+  REPOSITORY,
+  RELEASES_PAGE,
+} from "./downloadData";
 import type { Lang } from "./i18n";
 import { translations } from "./i18n";
 import { cn } from "./lib/cn";
-import { mirrorUrl, useDownloadMirror } from "./lib/downloadMirror";
+import { useDownloadMirror } from "./lib/downloadMirror";
 
-// 1.3.0 的 APK 还没进 GitHub Release；先由官网直链提供，发布后再自动切到 Release 附件。
+// 兜底 APK：GitHub Release 请求失败时仍可下载（腾讯云 COS，香港节点）。
 const LOCAL_ANDROID = {
-  name: "ImageFilter-Mobile-1.3.0-ui.apk",
-  url: "downloads/ImageFilter-Mobile-1.3.0-ui.apk",
+  name: "ImageFilter-Mobile-1.3.0.apk",
+  url: `${COS_DOWNLOAD_BASE}/v1.3.0/ImageFilter-Mobile-1.3.0.apk`,
 };
 
 interface ReleaseAsset {
@@ -51,27 +58,59 @@ export default function Download({ lang }: DownloadProps) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(LATEST_RELEASE_API, { headers: { Accept: "application/vnd.github+json" } })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((data) => {
-        if (cancelled) return;
-        const raw: { name?: unknown; browser_download_url?: unknown }[] = Array.isArray(data?.assets)
-          ? data.assets
-          : [];
-        const pick = (test: (name: string) => boolean): ReleaseAsset | undefined => {
-          const hit = raw.find((a) => typeof a?.name === "string" && test(a.name));
-          if (!hit || typeof hit.name !== "string") return undefined;
-          return { name: hit.name, url: String(hit.browser_download_url ?? "") };
-        };
-        setLatest({
-          tag: typeof data?.tag_name === "string" ? data.tag_name : "",
-          assets: ASSET_MATCHERS.map(pick),
+
+    // 首选同源的 latest.json：大陆访问稳定，不依赖 GitHub API。
+    const fromManifest = () =>
+      fetch(`${LATEST_MANIFEST_URL}?t=${Date.now()}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then((data) => {
+          const tag = typeof data?.tag === "string" ? data.tag : "";
+          const names: unknown[] = Array.isArray(data?.assets) ? data.assets : [];
+          if (!tag || names.length !== ASSET_MATCHERS.length) {
+            throw new Error("invalid manifest");
+          }
+          return {
+            tag,
+            assets: names.map((name) =>
+              typeof name === "string" && name
+                ? {
+                    name,
+                    // GitHub 回退链接；腾讯云线路在渲染时按 COS_DOWNLOAD_BASE 重新拼。
+                    url: `https://github.com/${REPOSITORY}/releases/download/${tag}/${name}`,
+                  }
+                : undefined,
+            ) as (ReleaseAsset | undefined)[],
+          };
         });
+
+    const fromGithub = () =>
+      fetch(LATEST_RELEASE_API, { headers: { Accept: "application/vnd.github+json" } })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then((data) => {
+          const raw: { name?: unknown; browser_download_url?: unknown }[] = Array.isArray(data?.assets)
+            ? data.assets
+            : [];
+          const pick = (test: (name: string) => boolean): ReleaseAsset | undefined => {
+            const hit = raw.find((a) => typeof a?.name === "string" && test(a.name));
+            if (!hit || typeof hit.name !== "string") return undefined;
+            return { name: hit.name, url: String(hit.browser_download_url ?? "") };
+          };
+          return {
+            tag: typeof data?.tag_name === "string" ? data.tag_name : "",
+            assets: ASSET_MATCHERS.map(pick),
+          };
+        });
+
+    fromManifest()
+      .catch(fromGithub)
+      .then((release) => {
+        if (!cancelled) setLatest(release);
       })
       .catch(() => {
-        // 取不到就照实说，并把三张卡片的按钮退回 Releases 页（不留死链，也不假装有版本号）
+        // 取不到就照实说，并把卡片的按钮退回 Releases 页（不留死链，也不假装有版本号）
         if (!cancelled) setFailed(true);
       });
+
     return () => {
       cancelled = true;
     };
@@ -142,7 +181,10 @@ export default function Download({ lang }: DownloadProps) {
             const fileName = asset?.name ?? "—";
             const recommended = index === 0;
             const isAsset = Boolean(asset?.url);
-            const downloadHref = isAsset ? mirrorUrl(href, mirror) : href;
+            // 腾讯云线路：按 imagefilter/<tag>/<附件名> 拼 COS 直链；取不到 tag 时保持原链接。
+            const cosHref =
+              asset && latest?.tag ? `${COS_DOWNLOAD_BASE}/${latest.tag}/${asset.name}` : undefined;
+            const downloadHref = isAsset && mirror && cosHref ? cosHref : href;
 
             return (
               <Reveal key={card.platform} delay={index * 0.05}>

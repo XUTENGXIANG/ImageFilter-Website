@@ -298,7 +298,7 @@ export const zh: LandingMessages = {
       {
         platform: "Android 客户端",
         badge: "1.3.0",
-        description: "连接桌面端图库服务；官网直链，无需走 GitHub 加速。",
+        description: "连接桌面端图库服务；腾讯云 COS 直链。",
         action: "下载 APK",
       },
     ],
@@ -309,8 +309,8 @@ export const zh: LandingMessages = {
     mobileNote: "Android 客户端需与桌面端处于同一局域网；iOS 暂未提供。",
     mirrorLabel: "下载线路",
     mirrorGithub: "GitHub",
-    mirrorFast: "国内加速",
-    mirrorNote: "第三方加速，可能失效；安装前请核对文件大小。",
+    mirrorFast: "腾讯云",
+    mirrorNote: "腾讯云 COS（香港节点）下载，国内访问更稳。",
   },
   macosSign: {
     label: "macOS / SIGNING",
@@ -534,7 +534,7 @@ export const en: LandingMessages = {
       {
         platform: "Android app",
         badge: "1.3.0",
-        description: "Connects to the desktop gallery service; served directly from this site.",
+        description: "Connects to the desktop gallery service; served from Tencent Cloud COS.",
         action: "Download APK",
       },
     ],
@@ -545,8 +545,8 @@ export const en: LandingMessages = {
     mobileNote: "The Android app needs the desktop on the same LAN; iOS is not available yet.",
     mirrorLabel: "Download via",
     mirrorGithub: "GitHub",
-    mirrorFast: "Fast mirror",
-    mirrorNote: "Third-party mirror; may be unavailable. Check the file size before installing.",
+    mirrorFast: "Tencent Cloud",
+    mirrorNote: "Downloads from Tencent Cloud COS (Hong Kong); more reliable in mainland China.",
   },
   macosSign: {
     label: "macOS / SIGNING",

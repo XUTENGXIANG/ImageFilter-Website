@@ -1,0 +1,4 @@
+# Cloudflare Pages 响应头
+# 版本清单需要及时更新，避免 CDN/浏览器缓存旧版本。
+/latest.json
+  Cache-Control: no-cache

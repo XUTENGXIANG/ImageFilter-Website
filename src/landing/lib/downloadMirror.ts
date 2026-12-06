@@ -1,27 +1,21 @@
 import { useState } from "react";
 
 /**
- * 国内加速前缀（第三方）。
+ * 下载线路开关。
  *
- * ghfast.top 只做 GitHub 资源转发；它和任何公共加速服务一样可能失效、限速或
- * 改写内容，所以下载页默认仍走 GitHub，切换后必须显示第三方提示。
- * 换服务时只改这一行；用自建 Worker 时改成 https://tensyn.online/gh/ 即可。
+ * true  = 腾讯云 COS（dl.tensyn.online，香港节点，国内访问更稳）
+ * false = GitHub 直连
+ *
+ * 默认走腾讯云；用户手动选过 GitHub 的，保留 localStorage 里的 "github"。
  */
-export const MIRROR_PREFIX = "https://ghfast.top/";
-
-export function mirrorUrl(url: string, mirror: boolean) {
-  if (!mirror || !url.startsWith("http")) return url;
-  return `${MIRROR_PREFIX}${url}`;
-}
-
 const STORAGE_KEY = "download-mirror";
 
 export function useDownloadMirror() {
   const [mirror, setMirrorState] = useState(() => {
     try {
-      return localStorage.getItem(STORAGE_KEY) === "fast";
+      return localStorage.getItem(STORAGE_KEY) !== "github";
     } catch {
-      return false;
+      return true;
     }
   });
 

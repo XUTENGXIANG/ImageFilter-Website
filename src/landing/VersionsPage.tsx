@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Download, Loader2 } from "lucide-react";
 import logo from "../assets/logo.png";
-import DownloadMirrorToggle from "./components/DownloadMirrorToggle";
 import LanguageToggle from "./components/LanguageToggle";
 import LiquidCursorGradient from "./components/LiquidCursorGradient";
 import Reveal from "./components/Reveal";
@@ -10,7 +9,6 @@ import { ALL_RELEASES_API, RELEASES_PAGE } from "./downloadData";
 import type { Lang } from "./i18n";
 import { cn } from "./lib/cn";
 import { triggerIframeDownload } from "./lib/download";
-import { mirrorUrl, useDownloadMirror } from "./lib/downloadMirror";
 import { glassCard } from "./lib/surfaces";
 import { translations } from "./i18n";
 
@@ -57,7 +55,6 @@ export default function VersionsPage({ lang, onLangChange }: VersionsPageProps) 
   const t = translations[lang];
   const [releases, setReleases] = useState<Release[] | null>(null);
   const [error, setError] = useState(false);
-  const [mirror, setMirror] = useDownloadMirror();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -134,10 +131,6 @@ export default function VersionsPage({ lang, onLangChange }: VersionsPageProps) 
           />
         </Reveal>
 
-        <Reveal delay={0.04} className="mt-6">
-          <DownloadMirrorToggle lang={lang} mirror={mirror} onChange={setMirror} />
-        </Reveal>
-
         <div className="mt-10">
           {error ? (
             <div className={cn("rounded-card p-6", glassCard)}>
@@ -212,7 +205,7 @@ export default function VersionsPage({ lang, onLangChange }: VersionsPageProps) 
                           {assets.map((asset) => (
                             <a
                               key={asset.name}
-                              href={mirrorUrl(asset.browser_download_url, mirror)}
+                              href={asset.browser_download_url}
                               target="_blank"
                               rel="noreferrer"
                               onClick={(event) => {
@@ -226,9 +219,7 @@ export default function VersionsPage({ lang, onLangChange }: VersionsPageProps) 
                                   return;
                                 }
                                 event.preventDefault();
-                                triggerIframeDownload(
-                                  mirrorUrl(asset.browser_download_url, mirror),
-                                );
+                                triggerIframeDownload(asset.browser_download_url);
                               }}
                               className="group flex flex-col gap-1 border-b border-line py-3 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                             >

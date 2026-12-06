@@ -1,0 +1,5 @@
+# Cloudflare Pages 兼容旧的 /imagefilter/ 路径。
+# 站点按根路径构建（vite base: "/"），把 /imagefilter/xxx 重写到 /xxx，
+# 浏览器地址保持不变，资源仍从站点根目录加载。
+/imagefilter / 200
+/imagefilter/* /:splat 200

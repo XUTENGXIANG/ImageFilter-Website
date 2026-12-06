@@ -3,10 +3,10 @@ import { useState } from "react";
 /**
  * 下载线路开关。
  *
- * true  = 腾讯云 COS（dl.tensyn.online，香港节点，国内访问更稳）
- * false = GitHub 直连
+ * true  = 默认线路（底层是腾讯云 COS，UI 只显示「默认」）
+ * false = GitHub 直连（备选）
  *
- * 默认走腾讯云；用户手动选过 GitHub 的，保留 localStorage 里的 "github"。
+ * 默认走默认线路；用户手动选过 GitHub 的，保留 localStorage 里的 "github"。
  */
 const STORAGE_KEY = "download-mirror";
 
@@ -22,7 +22,7 @@ export function useDownloadMirror() {
   const setMirror = (next: boolean) => {
     setMirrorState(next);
     try {
-      localStorage.setItem(STORAGE_KEY, next ? "fast" : "github");
+      localStorage.setItem(STORAGE_KEY, next ? "default" : "github");
     } catch {
       // 隐私模式下只用当前会话的选择。
     }

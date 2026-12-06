@@ -26,6 +26,17 @@ export default function DownloadMirrorToggle({
         <div className="flex items-center gap-0.5 rounded-full border border-line bg-white/[0.03] p-0.5">
           <button
             type="button"
+            onClick={() => onChange(true)}
+            aria-pressed={mirror}
+            className={cn(
+              "rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-200",
+              mirror ? "bg-white/10 text-white" : "text-ink-faint hover:text-ink",
+            )}
+          >
+            {t.download.mirrorDefault}
+          </button>
+          <button
+            type="button"
             onClick={() => onChange(false)}
             aria-pressed={!mirror}
             className={cn(
@@ -35,20 +46,9 @@ export default function DownloadMirrorToggle({
           >
             {t.download.mirrorGithub}
           </button>
-          <button
-            type="button"
-            onClick={() => onChange(true)}
-            aria-pressed={mirror}
-            className={cn(
-              "rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-200",
-              mirror ? "bg-white/10 text-white" : "text-ink-faint hover:text-ink",
-            )}
-          >
-            {t.download.mirrorFast}
-          </button>
         </div>
       </div>
-      {mirror ? (
+      {!mirror ? (
         <p className="max-w-xl text-caption leading-[1.5] text-ink-faint">
           {t.download.mirrorNote}
         </p>

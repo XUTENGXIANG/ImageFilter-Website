@@ -129,8 +129,8 @@ Android 卡优先取 release 的 `.apk` 附件；请求失败时回退到腾讯�
 
 下载区有「下载线路」切换（`src/landing/lib/downloadMirror.ts`）：
 
-- 默认 **腾讯云**：按 `COS_DOWNLOAD_BASE/<tag>/<asset-name>` 拼出 `dl.tensyn.online` 直链，下载走香港 COS/CDN。
-- 切到 **GitHub** 后，直接使用 release 附件地址；选择写入 `localStorage`，首页共享。
+- 默认线路（底层为腾讯云 COS，UI 只显示「默认」）：按 `COS_DOWNLOAD_BASE/<tag>/<asset-name>` 拼出 `dl.tensyn.online` 直链，下载走香港 COS/CDN。
+- 切到 **GitHub**（备选）后，直接使用 release 附件地址；选择写入 `localStorage`，首页共享。
 - 新版本需要把 exe/msi/dmg/apk 四个附件上传到 `imagefilter/<tag>/`；没上传就切回 GitHub。
 - Android 卡请求失败时回退到 COS 的 1.3.0 APK（`LOCAL_ANDROID`）；iOS 暂无。
 - 「更多版本」页固定走 GitHub Releases，目前只镜像最新正式版到 COS。

@@ -181,7 +181,7 @@ export default function Download({ lang }: DownloadProps) {
             const fileName = asset?.name ?? "—";
             const recommended = index === 0;
             const isAsset = Boolean(asset?.url);
-            // 腾讯云线路：按 imagefilter/<tag>/<附件名> 拼 COS 直链；取不到 tag 时保持原链接。
+            // 默认线路：按 imagefilter/<tag>/<附件名> 拼 COS 直链；取不到 tag 时保持原链接。
             const cosHref =
               asset && latest?.tag ? `${COS_DOWNLOAD_BASE}/${latest.tag}/${asset.name}` : undefined;
             const downloadHref = isAsset && mirror && cosHref ? cosHref : href;

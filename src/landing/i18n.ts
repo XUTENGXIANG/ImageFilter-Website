@@ -140,6 +140,7 @@ export interface LandingMessages {
     douyin: string;
     email: string;
     license: string;
+    privacy: string;
     backToDemo: string;
     copyright: string;
     product: string;
@@ -372,6 +373,7 @@ export const zh: LandingMessages = {
     douyin: "抖音",
     email: "mail@tensyn.online",
     license: "AGPL-3.0 许可",
+    privacy: "隐私协议",
     backToDemo: "回到演示",
     copyright: "© 2026 XUTENGXIANG · AGPL-3.0",
     product: "产品",
@@ -608,6 +610,7 @@ export const en: LandingMessages = {
     douyin: "Douyin",
     email: "mail@tensyn.online",
     license: "AGPL-3.0 License",
+    privacy: "Privacy Policy",
     backToDemo: "Back to Demo",
     copyright: "© 2026 XUTENGXIANG · AGPL-3.0",
     product: "Product",

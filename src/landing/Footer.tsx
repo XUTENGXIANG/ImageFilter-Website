@@ -79,6 +79,7 @@ export default function Footer({ lang }: FooterProps) {
                 label: t.footer.license,
                 external: true,
               },
+              { href: "/privacy", label: t.footer.privacy },
             ]}
           />
 

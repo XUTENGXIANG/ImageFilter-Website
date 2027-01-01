@@ -97,10 +97,8 @@ export interface LandingMessages {
     downloading: string;
     downloaded: string;
     mobileNote: string;
-    mirrorLabel: string;
-    mirrorGithub: string;
-    mirrorDefault: string;
-    mirrorNote: string;
+    githubDownload: string;
+    githubNote: string;
   };
   macosSign: {
     label: string;
@@ -308,10 +306,8 @@ export const zh: LandingMessages = {
     downloading: "下载中…",
     downloaded: "已完成",
     mobileNote: "Android 客户端需与桌面端处于同一局域网；iOS 暂未提供。",
-    mirrorLabel: "下载线路",
-    mirrorGithub: "GitHub",
-    mirrorDefault: "默认",
-    mirrorNote: "GitHub 直连，大陆访问可能较慢。",
+    githubDownload: "GitHub 下载",
+    githubNote: "GitHub 直连，大陆访问可能较慢。",
   },
   macosSign: {
     label: "macOS / SIGNING",
@@ -545,10 +541,8 @@ export const en: LandingMessages = {
     downloading: "Downloading…",
     downloaded: "Downloaded",
     mobileNote: "The Android app needs the desktop on the same LAN; iOS is not available yet.",
-    mirrorLabel: "Download via",
-    mirrorGithub: "GitHub",
-    mirrorDefault: "Default",
-    mirrorNote: "Direct from GitHub; may be slower in mainland China.",
+    githubDownload: "GitHub",
+    githubNote: "Direct from GitHub; may be slower in mainland China.",
   },
   macosSign: {
     label: "macOS / SIGNING",

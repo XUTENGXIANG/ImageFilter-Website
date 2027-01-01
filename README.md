@@ -119,7 +119,7 @@ Remove-Item "$dst\hooks\use-mobile.ts" -ErrorAction SilentlyContinue
 
 Android 卡优先取 release 的 `.apk` 附件；请求失败时回退到腾讯云 COS 的 `imagefilter/v1.3.0/ImageFilter-Mobile-1.3.0.apk`。iOS 暂未提供。
 
-**腾讯云 COS 下载镜像**：安装包按 `imagefilter/<tag>/<release 附件名>` 上传到 `dl.tensyn.online`（香港桶，自定义域名，无需备案）。站点默认从 COS 下载，切换按钮可回退 GitHub 直连；`COS_DOWNLOAD_BASE` 定义在 `src/landing/downloadData.ts`。版本信息读同源的 `public/latest.json`（不再依赖 GitHub API），发版时把 exe/msi/dmg/apk 四个附件上传到 `imagefilter/<tag>/`，并同步更新 `latest.json` 的 `tag` 与四个文件名（顺序固定：exe、msi、dmg、apk）。
+**腾讯云 COS 下载镜像**：安装包按 `imagefilter/<tag>/<release 附件名>` 上传到 `dl.tensyn.online`（香港桶，自定义域名，无需备案）。每张下载卡的主按钮默认从 COS 下载，旁边另有 GitHub 下载按钮直连 Release 附件；`COS_DOWNLOAD_BASE` 定义在 `src/landing/downloadData.ts`。版本信息读同源的 `public/latest.json`（不再依赖 GitHub API），发版时把 exe/msi/dmg/apk 四个附件上传到 `imagefilter/<tag>/`，并同步更新 `latest.json` 的 `tag` 与四个文件名（顺序固定：exe、msi、dmg、apk）。
 
 > 「更多版本」页仍读取 GitHub Releases；目前只把最新正式版镜像到 COS。
 
@@ -127,11 +127,11 @@ Android 卡优先取 release 的 `.apk` 附件；请求失败时回退到腾讯�
 
 安装包按钮与版本页的资产行都用 **隐藏 iframe** 触发浏览器原生下载（`src/landing/lib/download.ts`）：GitHub 资源带 `Content-Disposition: attachment`，下载时当前页面保持不变，不会开新标签页；按钮的 2.2s 进度环只是视觉反馈，真实进度看浏览器下载栏。失败时错误页只会出现在隐藏 iframe 里，不会顶掉落地页。
 
-下载区有「下载线路」切换（`src/landing/lib/downloadMirror.ts`）：
+下载区每张卡有两个并排按钮：
 
-- 默认线路（底层为腾讯云 COS，UI 只显示「默认」）：按 `COS_DOWNLOAD_BASE/<tag>/<asset-name>` 拼出 `dl.tensyn.online` 直链，下载走香港 COS/CDN。
-- 切到 **GitHub**（备选）后，直接使用 release 附件地址；选择写入 `localStorage`，首页共享。
-- 新版本需要把 exe/msi/dmg/apk 四个附件上传到 `imagefilter/<tag>/`；没上传就切回 GitHub。
+- 主按钮默认走官网国内直链（底层为腾讯云 COS）：按 `COS_DOWNLOAD_BASE/<tag>/<asset-name>` 拼出 `dl.tensyn.online` 直链，下载走香港 COS/CDN。
+- 旁边的 **GitHub 下载**按钮直接使用 release 附件地址。
+- 新版本需要把 exe/msi/dmg/apk 四个附件上传到 `imagefilter/<tag>/`；没上传时主按钮会 404，用户可改点旁边的 GitHub 下载。
 - Android 卡请求失败时回退到 COS 的 1.3.0 APK（`LOCAL_ANDROID`）；iOS 暂无。
 - 「更多版本」页固定走 GitHub Releases，目前只镜像最新正式版到 COS。
 

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Apple, ArrowUpRight, Layers, Monitor, Smartphone } from "lucide-react";
 import Card from "./components/Card";
-import DownloadMirrorToggle from "./components/DownloadMirrorToggle";
 import FlapLabel, { useFlapTrigger } from "./components/FlapLabel";
 import MacOSSigningNote from "./components/MacOSSigningNote";
 import NeumorphicDownloadButton from "./components/NeumorphicDownloadButton";
@@ -22,7 +21,7 @@ import {
 import type { Lang } from "./i18n";
 import { translations } from "./i18n";
 import { cn } from "./lib/cn";
-import { useDownloadMirror } from "./lib/downloadMirror";
+import { triggerIframeDownload } from "./lib/download";
 
 // 兜底 APK：GitHub Release 请求失败时仍可下载（腾讯云 COS，香港节点）。
 const LOCAL_ANDROID = {
@@ -53,7 +52,6 @@ export default function Download({ lang }: DownloadProps) {
   // 这样发新版不用再回来改这 3 行 —— 之前那三条写死的链接停在 v1.0.0 上，落后了三个版本。
   const [latest, setLatest] = useState<LatestRelease | null>(null);
   const [failed, setFailed] = useState(false);
-  const [mirror, setMirror] = useDownloadMirror();
   const moreFlap = useFlapTrigger();
 
   useEffect(() => {
@@ -169,22 +167,25 @@ export default function Download({ lang }: DownloadProps) {
           </div>
         </Reveal>
 
-        <Reveal delay={0.04} className="mt-6">
-          <DownloadMirrorToggle lang={lang} mirror={mirror} onChange={setMirror} />
-        </Reveal>
-
         <div className="mt-10 grid gap-4 md:grid-cols-2">
           {t.download.cards.map((card, index) => {
             const Icon = platformIcons[index];
-            const asset = latest?.assets[index] ?? (index === 3 ? LOCAL_ANDROID : undefined);
+            const releaseAsset = latest?.assets[index];
+            const asset = releaseAsset ?? (index === 3 ? LOCAL_ANDROID : undefined);
             const href = asset?.url || RELEASES_PAGE;
             const fileName = asset?.name ?? "—";
             const recommended = index === 0;
             const isAsset = Boolean(asset?.url);
-            // 默认线路：按 imagefilter/<tag>/<附件名> 拼 COS 直链；取不到 tag 时保持原链接。
+            // 主按钮默认走官网国内直链（腾讯云 COS）；旁边的 GitHub 按钮走 Release 附件。
             const cosHref =
-              asset && latest?.tag ? `${COS_DOWNLOAD_BASE}/${latest.tag}/${asset.name}` : undefined;
-            const downloadHref = isAsset && mirror && cosHref ? cosHref : href;
+              releaseAsset && latest?.tag
+                ? `${COS_DOWNLOAD_BASE}/${latest.tag}/${releaseAsset.name}`
+                : undefined;
+            const downloadHref = cosHref ?? href;
+            const githubHref =
+              releaseAsset && latest?.tag
+                ? `https://github.com/${REPOSITORY}/releases/download/${latest.tag}/${releaseAsset.name}`
+                : RELEASES_PAGE;
 
             return (
               <Reveal key={card.platform} delay={index * 0.05}>
@@ -223,15 +224,34 @@ export default function Download({ lang }: DownloadProps) {
                     {card.description}
                   </p>
 
-                  <div className="mt-auto pt-7">
-                    <NeumorphicDownloadButton
-                      href={downloadHref}
-                      filename={asset?.name}
-                      external={!isAsset}
-                      label={card.action}
-                      downloadingLabel={t.download.downloading}
-                      doneLabel={t.download.downloaded}
-                    />
+                  <div className="mt-auto flex items-stretch gap-3 pt-7">
+                    <div className="min-w-0 flex-1">
+                      <NeumorphicDownloadButton
+                        href={downloadHref}
+                        filename={asset?.name}
+                        external={!isAsset}
+                        label={card.action}
+                        downloadingLabel={t.download.downloading}
+                        doneLabel={t.download.downloaded}
+                      />
+                    </div>
+                    <a
+                      href={githubHref}
+                      {...(releaseAsset
+                        ? {
+                            onClick: (event: React.MouseEvent) => {
+                              event.preventDefault();
+                              triggerIframeDownload(githubHref);
+                            },
+                          }
+                        : { target: "_blank", rel: "noreferrer" })}
+                      aria-label={`${card.action} · GitHub`}
+                      title={t.download.githubNote}
+                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-5 font-landing text-[13px] font-medium text-white/[0.86] transition-colors duration-200 hover:border-line-strong hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                    >
+                      {t.download.githubDownload}
+                      <ArrowUpRight className="size-4" aria-hidden="true" />
+                    </a>
                   </div>
                 </Card>
               </Reveal>

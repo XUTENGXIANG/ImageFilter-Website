@@ -1,9 +1,9 @@
 {
-  "tag": "v1.4.0",
+  "tag": "v1.4.1",
   "assets": [
-    "ImageFilter_1.4.0_x64-setup.exe",
-    "ImageFilter_1.4.0_x64_zh-CN.msi",
-    "ImageFilter_1.4.0_universal.dmg",
+    "ImageFilter_1.4.1_x64-setup.exe",
+    "ImageFilter_1.4.1_x64_zh-CN.msi",
+    "ImageFilter_1.4.1_universal.dmg",
     ""
   ]
 }

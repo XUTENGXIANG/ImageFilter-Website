@@ -23,10 +23,10 @@ import { translations } from "./i18n";
 import { cn } from "./lib/cn";
 import { triggerIframeDownload } from "./lib/download";
 
-// 兜底 APK：GitHub Release 请求失败时仍可下载（腾讯云 COS，香港节点）。
+// 安卓版沿用 1.4.0 的发行包（后续版本不再重发 Android 包）；走腾讯云 COS，香港节点。
 const LOCAL_ANDROID = {
-  name: "ImageFilter-Mobile-1.3.0.apk",
-  url: `${COS_DOWNLOAD_BASE}/v1.3.0/ImageFilter-Mobile-1.3.0.apk`,
+  name: "ImageFilter_1.4.0_android.apk",
+  url: `${COS_DOWNLOAD_BASE}/v1.4.0/ImageFilter_1.4.0_android.apk`,
 };
 
 interface ReleaseAsset {
@@ -177,6 +177,8 @@ export default function Download({ lang }: DownloadProps) {
             const recommended = index === 0;
             const isAsset = Boolean(asset?.url);
             // 主按钮默认走官网国内直链（腾讯云 COS）；旁边的 GitHub 按钮走 Release 附件。
+            // LOCAL_ANDROID（安卓沿用 1.4.0 包）没有 releaseAsset → 主按钮直接用自带的 COS 直链，
+            // 不会被重拼成 imagefilter/<最新 tag>/ImageFilter_1.4.0_android.apk。
             const cosHref =
               releaseAsset && latest?.tag
                 ? `${COS_DOWNLOAD_BASE}/${latest.tag}/${releaseAsset.name}`
